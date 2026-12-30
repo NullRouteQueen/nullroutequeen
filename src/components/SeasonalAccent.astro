@@ -1,0 +1,64 @@
+---
+/**
+ * Seasonal decorations use the visitor's local calendar.
+ * Winter: December 1 through January 7, inclusive.
+ * Hidden by default when JavaScript is unavailable.
+ */
+---
+
+<span class="winter-doe" data-winter-doe hidden aria-hidden="true">
+  <svg
+    viewBox="0 0 40 40"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    focusable="false"
+    aria-hidden="true"
+  >
+    <path d="M16 19L11 15L7 7M11 15L3 13M10 13L12 4" />
+    <path d="M24 19L29 15L33 7M29 15L37 13M30 13L28 4" />
+    <path d="M15 22L8 18L10 25L16 26" />
+    <path d="M25 22L32 18L30 25L24 26" />
+    <path d="M20 35C14 30 14 21 20 18C26 21 26 30 20 35Z" />
+    <circle cx="17.5" cy="25" r="0.7" fill="currentColor" />
+    <circle cx="22.5" cy="25" r="0.7" fill="currentColor" />
+  </svg>
+</span>
+
+<script is:inline>
+  (() => {
+    const now = new Date();
+    const month = now.getMonth();
+    const day = now.getDate();
+
+    const winter = month === 11 ||
+      (month === 0 && day <= 7);
+
+    document.querySelectorAll('[data-winter-doe]')
+      .forEach(accent => {
+        accent.hidden = !winter;
+      });
+  })();
+</script>
+
+<style>
+  .winter-doe {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 0 0 0.5rem;
+    color: #c0a4df;
+  }
+
+  .winter-doe[hidden] {
+    display: none;
+  }
+
+  .winter-doe svg {
+    width: 29px;
+    height: 29px;
+    filter: drop-shadow(0 0 4px #a78bfa40);
+  }
+</style>
