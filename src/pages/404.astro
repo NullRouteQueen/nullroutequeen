@@ -1,0 +1,73 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+---
+
+<SiteLayout
+  title="404 — Destination Unreachable"
+  description="The requested resource could not be found."
+>
+  <section class="error-page">
+    <p class="eyebrow">null route queen / routing exception</p>
+
+    <div class="crown" aria-hidden="true">♛</div>
+
+    <h1 class="error-code">404</h1>
+    <h2>Destination Unreachable</h2>
+
+    <p class="intro">
+      No route to requested resource.
+    </p>
+
+    <p class="packet">
+      HTTP 404 Not Found
+    </p>
+
+    <p class="signature">
+      Packet dropped. Crown intact.
+    </p>
+
+    <a class="return-link" href="/">← Return to homepage</a>
+  </section>
+</SiteLayout>
+
+<style>
+  .error-page {
+    text-align: center;
+    padding: clamp(2rem, 8vw, 5rem) 1rem;
+  }
+
+  .crown {
+    font-size: 3rem;
+    color: #c084fc;
+  }
+
+  .error-code {
+    font-size: clamp(5rem, 15vw, 10rem);
+    line-height: 1;
+    margin: 0;
+    color: #c084fc;
+  }
+
+  .intro {
+    margin-inline: auto;
+  }
+
+  .packet {
+    font-family: monospace;
+    margin: 2rem 0;
+    opacity: 0.8;
+  }
+
+  .signature {
+    font-size: 1.25rem;
+    font-style: italic;
+    margin: 2rem 0;
+  }
+
+  .return-link {
+    display: inline-block;
+    padding: 0.8rem 1.4rem;
+    border: 1px solid #c084fc;
+    border-radius: 6px;
+  }
+</style>
