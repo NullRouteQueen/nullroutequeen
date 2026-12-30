@@ -1,0 +1,215 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+---
+<SiteLayout
+  title="The Bots Are Doing Cardio"
+  description="Christmas reconnaissance, URL encoding, misleading HTTP 200 responses, and an investigation that ended with a proper 404."
+>
+  <article aria-labelledby="article-title">
+    <header>
+      <p class="eyebrow">null route queen / security / December 2026</p>
+
+      <h1 id="article-title" class="page-title">
+        The Bots Are Doing Cardio
+      </h1>
+
+      <p class="intro">
+        Christmas Edition: apparently, somebody wanted database backups,
+        private keys, and environment variables for Christmas.
+        I was having a breakfast burrito.
+      </p>
+    </header>
+
+    <section class="card starter" aria-labelledby="traffic">
+      <h2 id="traffic">Christmas reconnaissance</h2>
+
+      <p>
+        During a year-end review of Cloudflare analytics, I noticed
+        approximately 31,290 HTTP requests over a 30-day period.
+        Several sharp spikes stood out from the surrounding traffic.
+      </p>
+
+      <p>
+        Filtering on one unusually active source address revealed
+        approximately 2,520 requests concentrated around Christmas Eve.
+        Cloudflare classified all of them as curl traffic.
+      </p>
+
+      <p>
+        The requested paths made the purpose of the apparent
+        reconnaissance considerably clearer:
+      </p>
+
+      <pre><code>{`/%2eenv_private
+/config/secrets%2eyml
+/db_backup%2esql
+/private/keys%2ejson
+/%2egit`}</code></pre>
+
+      <p>
+        These were not requests for my networking articles.
+        Somebody appeared to be looking for exposed secrets.
+      </p>
+    </section>
+
+    <section class="card starter" aria-labelledby="encoding">
+      <h2 id="encoding">A little hexadecimal mischief</h2>
+
+      <p>
+        The encoded value <code>%2e</code> represents a period.
+        Those familiar-looking filenames were being requested using
+        percent-encoded paths.
+      </p>
+
+      <p>
+        The pattern was consistent with automated secret discovery
+        and possible testing for differences in URL normalization
+        between the edge and the application.
+      </p>
+
+      <p>
+        Encoding alone does not prove an attempted bypass succeeded.
+        It does make normalization worth examining.
+      </p>
+
+      <p>
+        See also the
+        <a href="https://developers.cloudflare.com/rules/normalization/">
+          Cloudflare URL normalization documentation
+        </a>.
+      </p>
+    </section>
+
+    <section class="card starter" aria-labelledby="status">
+      <h2 id="status">When 200 OK is not okay</h2>
+
+      <p>
+        Approximately 1,630 requests from the selected source received
+        HTTP 200 responses. Another 860 received client errors,
+        and 30 received redirection-class responses.
+      </p>
+
+      <p>
+        A successful HTTP response to a request for a database backup
+        is certainly worth investigating. But the status code alone
+        does not establish what was actually returned.
+      </p>
+
+      <p>
+        I reproduced several requests against my own website,
+        including a deliberately nonexistent control path.
+      </p>
+
+      <pre><code>{`Homepage                 200  9069 bytes
+Nonexistent control      200  9069 bytes
+Database backup          200  9069 bytes
+Secrets YAML             200  9069 bytes
+Private keys JSON        200  9069 bytes
+Private environment      403  4553 bytes`}</code></pre>
+
+      <p>
+        Identical response sizes and HTML content types suggested
+        that the site was returning a generic fallback page.
+        The environment-file request, meanwhile, received a 403.
+      </p>
+    </section>
+
+    <section class="card starter" aria-labelledby="hash">
+      <h2 id="hash">Let the hashes do the talking</h2>
+
+      <p>
+        Identical sizes are useful evidence, but they do not prove
+        identical content. SHA-256 provides a much stronger comparison.
+      </p>
+
+      <pre><code>{`curl -fsS --path-as-is \\
+  https://nullroutequeen.com/ | sha256sum
+
+curl -fsS --path-as-is \\
+  https://nullroutequeen.com/db_backup%2esql | sha256sum`}</code></pre>
+
+      <p>
+        The homepage, nonexistent control path, database backup,
+        YAML secrets, and private keys requests all produced the
+        same SHA-256 digest.
+      </p>
+
+      <p>
+        I had demonstrated that the tested paths returned the homepage,
+        not the requested sensitive files.
+      </p>
+
+      <p>
+        This establishes behavior at the time of testing.
+        It does not independently establish what was served during
+        the original reconnaissance.
+      </p>
+    </section>
+
+    <section class="card starter" aria-labelledby="repair">
+      <h2 id="repair">Destination unreachable</h2>
+
+      <p>
+        The investigation uncovered a soft 404: nonexistent resources
+        were returning homepage content with HTTP 200 instead of
+        an appropriate not-found response.
+      </p>
+
+      <p>
+        I added a custom Astro 404 page, verified the static build,
+        tested the HTTP response locally, and deployed it through
+        the existing GitHub and Cloudflare Pages pipeline.
+      </p>
+
+      <p>
+        A production request to a nonexistent path subsequently
+        returned HTTP 404.
+      </p>
+
+      <p>
+        The page inherited the site's dark theme and navigation,
+        with a purple crown and a little networking humor.
+      </p>
+
+      <blockquote>
+        Packet dropped. Crown intact.
+      </blockquote>
+
+      <p>
+        Correct status codes improve diagnostics and crawler behavior.
+        They are not a substitute for access controls, safe deployments,
+        or keeping secrets out of public build artifacts.
+      </p>
+    </section>
+
+    <section class="card starter" aria-labelledby="lesson">
+      <h2 id="lesson">Evidence before drama</h2>
+
+      <p>
+        High request counts are not necessarily readership.
+        HTTP 200 does not necessarily mean sensitive data was exposed.
+        An unfamiliar source address does not establish who was
+        operating the scanner.
+      </p>
+
+      <p>
+        Read the evidence, reproduce the behavior safely, validate
+        your assumptions, and make the smallest useful change.
+      </p>
+
+      <p>
+        For the earlier investigation into targeted WAF controls,
+        see <a href="/security/when-a-403-is-good-news/">
+          When a 403 Is Good News
+        </a>.
+      </p>
+
+      <p>
+        As for the Christmas goblins, the kitchen is closed.
+        Nothing sandwiches are now served with HTTP 404.
+      </p>
+    </section>
+  </article>
+
+  <p><a href="/security/">← Back to Security</a></p>
+</SiteLayout>
